@@ -29,25 +29,23 @@ export const signupService = async (
    email: string,
    password: string
 ) => {
-
+console.log("1 --->>> signupService name", name, "email", email, "password", password);
    const existingUser =
       await User.findOne({ email });
-
+console.log("2 --->>> signupService existingUser", existingUser);
    if (existingUser) {
       throw new Error(
          "User already exists"
       );
    }
-
+console.log("3 --->>> signupService password", password);
    const hashedPassword =
       await bcrypt.hash(password, 10);
-
    const rawToken =
       generateVerificationToken();
-
+   console.log("4 --->>> signupService rawToken", rawToken);
    const hashedToken =
       hashToken(rawToken);
-
    const expiresAt = new Date(
       Date.now() +
       Number(
@@ -71,11 +69,27 @@ export const signupService = async (
       emailVerificationExpires:
          expiresAt
    });
+console.log("8 --->>> signupService user", user);
+   try {
+      await sendVerificationEmail(
+         user.email,
+         rawToken
+      );
+   } catch (err: any) {
+      // In development we don't want SMTP issues to block signup.
+      // if (env.NODE_ENV === "development") {
+      //    return {
+      //       message:
+      //          "Signup successful. Email sending failed in development; use the returned token to verify.",
+      //       verificationToken: rawToken
+      //    };
+      // }
 
-   await sendVerificationEmail(
-      user.email,
-      rawToken
-   );
+      throw new Error(
+         err?.message ||
+            "Could not send verification email"
+      );
+   }
 
    return {
       message:

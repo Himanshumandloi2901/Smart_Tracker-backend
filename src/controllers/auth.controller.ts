@@ -29,17 +29,17 @@ export const signupController =
    ) => {
 
       try {
-
+console.log("1 --->>> signupController req.body", req.body);
          const validatedData =
             signupSchema.parse(req.body);
-
+console.log("2 --->>> signupController validatedData", validatedData);
          const response =
             await signupService(
                validatedData.name,
                validatedData.email,
                validatedData.password
             );
-
+console.log("3 --->>> signupController response", response);
          return res.status(201).json(
             response
          );
